@@ -1,0 +1,68 @@
+#!/usr/bin/env node
+
+import mongoose from 'mongoose'
+import http from 'node:http'
+import dns from 'node:dns'
+import env from '../src/config/env.js'
+
+import app from '../app.js'
+import logger from '../src/config/logger.js'
+import config from '../src/config/index.js'
+
+dns.setServers(['1.1.1.1', '8.8.8.8'])
+
+const port = config.app.port
+
+app.set('port', port)
+
+const server = http.createServer(app)
+
+async function start() {
+    try {
+        logger.info(`Connecting to MongoDB`)
+
+        await mongoose.connect(config.db.mongoUri)
+
+        logger.info('MongoDB connected successfully')
+        server.listen(port)
+
+        server.on('error', onError)
+        server.on('listening', onListening)
+    } catch (error) {
+        logger.fatal({ err: error }, 'Failed to start server')
+        process.exit(1)
+    }
+}
+
+function onError(error) {
+    if (error.syscall !== 'listen') {
+        logger.fatal({ err: error }, 'Server error')
+        process.exit(1)
+    }
+
+    const bind = typeof port === 'string' ? `Pipe ${port}` : `Port ${port}`
+
+    if (error.code === 'EACCES') {
+        logger.fatal({ err: error, bind }, 'Insufficient privileges to listen')
+        process.exit(1)
+    }
+
+    if (error.code === 'EADDRINUSE') {
+        logger.fatal({ err: error, bind }, 'Port is already in use')
+        process.exit(1)
+    }
+
+    logger.fatal({ err: error, bind }, 'Failed to start HTTP server')
+    process.exit(1)
+}
+
+function onListening() {
+    const address = server.address()
+
+    const bind =
+        typeof address === 'string' ? `pipe ${address}` : `port ${address.port}`
+
+    logger.info(`KaziQueue server is listening ${bind}`)
+}
+
+start()

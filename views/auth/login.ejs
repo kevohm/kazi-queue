@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | KaziQueue</title>
+    <link rel="stylesheet" href="/public/stylesheets/tailwind.css">
+</head>
+
+<%- include('../partials/flash-message') %>
+
+<body class="min-h-screen bg-slate-950 text-slate-100">
+    <main class="grid min-h-screen lg:grid-cols-2">
+
+        <section class="hidden flex-col justify-between bg-blue-600 p-12 lg:flex">
+            <a href="/" class="text-2xl font-bold tracking-tight">
+                Kazi<span class="text-blue-200">Flow</span>
+            </a>
+
+            <div class="max-w-lg">
+                <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 text-3xl">
+                    ↗
+                </div>
+
+                <h1 class="text-4xl font-bold leading-tight">
+                    Let your work flow.
+                </h1>
+
+                <p class="mt-5 text-lg leading-8 text-blue-100">
+                    Process documents in the background. Extract text, organize
+                    metadata, and generate reports without waiting for every task.
+                </p>
+            </div>
+
+            <p class="text-sm text-blue-100">
+                KaziQueue · Background Job Processing &amp; Workflow Engine
+            </p>
+        </section>
+
+        <section class="flex items-center justify-center px-6 py-12">
+            <div class="w-full max-w-md">
+
+                <a href="/" class="text-2xl font-bold lg:hidden">
+                    Kazi<span class="text-blue-400">Flow</span>
+                </a>
+
+                <div class="mt-10 lg:mt-0">
+                    <h2 class="text-3xl font-bold tracking-tight">
+                        Welcome back
+                    </h2>
+
+                    <p class="mt-2 text-sm text-slate-400">
+                        Sign in to manage your document processing jobs.
+                    </p>
+                </div>
+
+
+                <% if (typeof message !=='undefined' && message) { %>
+                <div role="alert"
+                    class="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
+                    <%= message %>
+                </div>
+                <% } %>
+
+                <% if (typeof successMessage !=='undefined' && successMessage) { %>
+                <div role="status"
+                    class="mt-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-300">
+                    <%= successMessage %>
+                </div>
+                <% } %>
+
+                <form action="/auth/login" method="POST" class="mt-8 space-y-5">
+
+                    <div>
+                        <label for="email" class="mb-2 block text-sm font-medium">
+                            Email address
+                        </label>
+
+                        <input id="email" name="email" type="email"
+                            value="<%= typeof values !== 'undefined' && values.email ? values.email : '' %>"
+                            autocomplete="email" required
+                            aria-invalid="<%= typeof errors !== 'undefined' && errors.email ? 'true' : 'false' %>"
+                            aria-describedby="<%= typeof errors !== 'undefined' && errors.email ? 'email-error' : '' %>"
+                            class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                            placeholder="you@example.com">
+
+                        <% if (typeof errors !=='undefined' && errors.email) { %>
+                        <p id="email-error" role="alert" class="mt-2 text-sm text-red-400">
+                            <%= errors.email %>
+                        </p>
+                        <% } %>
+                    </div>
+
+                    <div>
+                        <div class="mb-2 flex items-center justify-between">
+                            <label for="password" class="text-sm font-medium">
+                                Password
+                            </label>
+
+                            <a href="/forgot-password" class="text-sm text-blue-400 hover:text-blue-300">
+                                Forgot password?
+                            </a>
+                        </div>
+
+                        <input id="password" name="password" type="password" autocomplete="current-password" required
+                            aria-invalid="<%= typeof errors !== 'undefined' && errors.password ? 'true' : 'false' %>"
+                            aria-describedby="<%= typeof errors !== 'undefined' && errors.password ? 'password-error' : '' %>"
+                            class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                            placeholder="Enter your password">
+
+                        <% if (typeof errors !=='undefined' && errors.password) { %>
+                        <p id="password-error" role="alert" class="mt-2 text-sm text-red-400">
+                            <%= errors.password %>
+                        </p>
+                        <% } %>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-slate-950">
+                        Sign in
+                    </button>
+                </form>
+
+                <p class="mt-8 text-center text-sm text-slate-400">
+                    Don't have an account?
+                    <a href="/auth/signup" class="font-semibold text-blue-400 hover:text-blue-300">
+                        Create one
+                    </a>
+                </p>
+
+            </div>
+        </section>
+
+    </main>
+</body>
+
+</html>

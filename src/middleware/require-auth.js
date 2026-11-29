@@ -1,0 +1,29 @@
+import User from "../model/user.js";
+import { sessionName } from "./session.js";
+
+async function requireAuth(req, res, next) {
+  if (!req.session.userId) {
+    return res.redirect("/auth/login");
+  }
+
+  try {
+    const user = await User.findById(req.session.userId).select(
+      "_id name email"
+    );
+
+    if (!user) {
+      return req.session.destroy(() => {
+        res.clearCookie(sessionName);
+        res.redirect("/login");
+      });
+    }
+
+    req.user = user;
+
+    next();
+  } catch (error) {
+    next(error);
+  }
+}
+
+export default requireAuth;

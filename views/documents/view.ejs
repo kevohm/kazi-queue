@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documents | KaziQueue</title>
+    <link rel="stylesheet" href="/public/stylesheets/tailwind.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        function formatSize(bytes) {
+            if (bytes < 1024) return `${bytes} B`
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+
+            return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+        }
+    </script>
+</head>
+
+<body class="min-h-screen relative  bg-slate-950 text-slate-100">
+    <%
+    const currentUser = user;
+  %>
+
+    <div class="h-screen lg:flex">
+
+        <%- include("../partials/sidebar", { activePage: "documents" }) %>
+
+        <main class=" h-full min-w-0 flex-1">
+            <%- include("../partials/header", {
+        title: "Documents",
+        user: currentUser
+      }) %>
+
+            <div class=" mx-auto max-w-7xl space-y-8 p-5 sm:p-8">
+
+                <section class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/50">
+                    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 p-6">
+                        <div>
+                            <h2 class="text-lg font-semibold">All documents</h2>
+                            <p class="mt-1 text-sm text-slate-400">A quick look at your latest documents.</p>
+                        </div>
+                        <a href="/documents"
+                            class="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium transition hover:bg-slate-800">
+                            View all documents
+                        </a>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-[680px] text-left text-sm">
+                            <thead class="bg-slate-900 text-xs uppercase tracking-wider text-slate-500">
+                                <tr>
+                                    <th class="px-6 py-4 font-medium">Name</th>
+                                    <th class="px-6 py-4 font-medium">Type</th>
+                                    <th class="px-6 py-4 font-medium">Size</th>
+                                    <th class="px-6 py-4 font-medium">Uploaded</th>
+                                    <th class="px-6 py-4 font-medium">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800">
+                                <% files.forEach((file) => { %>
+                                <tr class="transition hover:bg-slate-800/40">
+                                    <td class="px-6 py-5">
+                                        <p class="font-medium text-slate-200">
+                                            <%= file.originalName ? file.originalName?.length > 80 ?  file.originalName?.slice(0,80) + "." + file.originalName.split(".")[1] : file.originalName  : file.fileName %>
+                                        </p>
+                                    </td>
+
+                                    <td class="">
+                                        <span
+                                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-xs font-bold text-red-400">
+                                            <%= file.filename.includes('.')
+                    ? file.filename.split('.').pop().toUpperCase()
+                    : 'FILE' %>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <p class="mt-1 text-xs text-slate-500"><%= file.size || "Unknown size" %></p>
+                                    </td>
+
+                                    <td class="whitespace-nowrap px-6 py-5 text-slate-400">
+                                        <%= file?.createdAt ? new Date(file.createdAt).toLocaleString() : "—" %></td>
+                                    <td class="px-6 py-5 flex gap-2">
+                                        <button data-name="<%= file.filename %>"
+                                            data-url="<%= `http://localhost:5173/${file.path}`?.replaceAll() %>"
+                                            data-id="<%= file.id %>"
+                                            class="toggle-image font-medium text-blue-400 hover:text-blue-300">
+                                            <i data-lucide="eye"
+                                                class="w-4 h-4 text-gray-500 stroke-[0.5] hover:text-blue-500 transition-colors"></i>
+                                        </button>
+                                        <form action='/file/<%= file._id %>?_method=DELETE' method="post">
+                                            <button type="submit">
+                                                <i data-lucide="trash"
+                                                    class="w-4 h-4 text-red-500 stroke-[0.5] hover:text-red-600"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                <% }) %>
+
+                                <% if (files.length === 0) { %>
+                                <tr>
+                                    <td colspan="5" class="px-6 py-12 text-center text-slate-400">
+                                        <p class="font-medium text-slate-200">No files yet</p>
+                                        <a href="/documents/new"
+                                            class="mt-4 inline-block font-medium text-blue-400 hover:text-blue-300">Upload
+                                            a document</a>
+                                    </td>
+                                </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+
+        <!-- image modal -->
+        <div id="image-modal"
+            class=" h-screen w-screen  z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+            style="position:fixed; z-index: 100; background-color: rgba(0,0,0,.8); backdrop-filter: 10px ; width: 100%; height: 100vh;">
+            <div
+                class="relative flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl">
+                <!-- Header -->
+                <div class="flex items-center justify-between gap-4 border-b border-slate-800 px-5 py-4">
+                    <p id="image-title" class="min-w-0 truncate text-sm font-medium text-slate-200"></p>
+
+                    <button type="button" id="close-modal"
+                        class="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-white">
+                        <i data-lucide="x" class="h-5 w-5"></i>
+                    </button>
+                </div>
+
+                <!-- Image -->
+                <div class="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-slate-950 p-4">
+                    <img id="modal-image" src="" alt="" class="max-h-[75vh] max-w-full rounded-lg object-contain" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</body>
+<script>
+    const btnView = document.querySelectorAll('.toggle-image')
+    const imageModal = document.getElementById('image-modal')
+    const modalImage = document.getElementById('modal-image')
+    const imageTitle = document.getElementById('image-title')
+    const closeModal = document.getElementById('close-modal')
+
+    const openModal = (url, name) => {
+        modalImage.src = url
+        modalImage.alt = name
+        imageTitle.textContent = name
+
+        imageModal.classList.remove('hidden')
+        imageModal.classList.add('flex')
+
+        document.body.classList.add('overflow-hidden')
+    }
+
+    const hideModal = () => {
+        imageModal.classList.add('hidden')
+        imageModal.classList.remove('flex')
+
+        modalImage.src = ''
+
+        document.body.classList.remove('overflow-hidden')
+    }
+
+    btnView.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const imageUrl = btn.dataset.url
+            const imageName = btn.dataset.name
+
+            openModal(imageUrl, imageName)
+        })
+    })
+
+    closeModal.addEventListener('click', hideModal)
+
+    imageModal.addEventListener('click', (e) => {
+        if (e.target === imageModal) hideModal()
+    })
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !imageModal.classList.contains('hidden')) {
+            hideModal()
+        }
+    })
+
+    lucide.createIcons()
+
+
+    const formatTime = (date) => {
+        return new Date(date).toLocaleString()
+    }
+
+
+
+
+    lucide.createIcons();
+
+</script>
+
+</html>
