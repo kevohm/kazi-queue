@@ -39,8 +39,13 @@ async function uploadFile(files = []) {
  * @param {Object} [filters={}]
  * @returns {Promise<import('../model/file.js').default[]>}
  */
-async function getFiles(filters = {}) {
-    return File.find(filters).sort({ createdAt: -1 })
+async function getFiles(filters = { limit: 10, page: 1 }) {
+    const skip = filters.limit * (filters.page - 1)
+    
+    return File.find().sort({ createdAt: -1 }).sort({ createdAt: -1 })
+        .limit(filters.limit)
+        .skip(skip)
+        .lean();
 }
 
 /**
@@ -71,7 +76,7 @@ async function deleteFile(id) {
     try {
         await fs.rm(file.path)
         logger.info(`Deleting ${file.filename} on path ${file.path}`)
-    } catch {}
+    } catch { }
 
     return file
 }

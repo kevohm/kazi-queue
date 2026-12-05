@@ -17,6 +17,7 @@ import mongoose from 'mongoose'
 import config from './src/config/index.js'
 import dns from 'node:dns'
 import methodOverride from 'method-override'
+import nunjucks from 'nunjucks'
 
 dns.setServers(['1.1.1.1', '8.8.8.8'])
 
@@ -26,8 +27,19 @@ const __dirname = path.dirname(__filename)
 const app = express()
 
 // view engine setup
-app.set('views', path.join(__dirname, 'views'))
-app.set('view engine', 'ejs')
+nunjucks.configure('views', {
+    express: app,
+    watch:true
+})
+
+
+app.set('view engine', 'html');
+
+// app.set('views', path.join(__dirname, 'views'))
+// app.set('view engine', 'pug');
+
+
+
 
 app.use(methodOverride('_method'))
 

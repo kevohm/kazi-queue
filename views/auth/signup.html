@@ -1,0 +1,238 @@
+
+{% extends "../layouts/base-layout.html" %}
+
+{% block title %}
+    Create account | KaziQueue
+{% endblock %}
+
+{% block body %}
+
+<main class="grid min-h-screen lg:grid-cols-2">
+
+    <!-- Left branding section -->
+    <section class="hidden flex-col justify-between bg-blue-600 p-12 lg:flex">
+
+        <a href="/" class="text-2xl font-bold tracking-tight">
+            Kazi<span class="text-blue-200">Flow</span>
+        </a>
+
+        <div class="max-w-lg">
+
+            <span class="rounded-full bg-white/15 px-4 py-2 text-sm font-medium">
+                Built for reliable processing
+            </span>
+
+            <h1 class="mt-8 text-4xl font-bold leading-tight">
+                Turn lengthy tasks into simple workflows.
+            </h1>
+
+            <p class="mt-5 text-lg leading-8 text-blue-100">
+                Upload documents, track background jobs, recover from failures,
+                and retrieve your results from one dashboard.
+            </p>
+
+            <!-- Features -->
+            <div class="mt-10 space-y-4">
+
+                {% set features = [
+                    "Automatic job retries",
+                    "Document text and metadata extraction",
+                    "Downloadable processing reports"
+                ] %}
+
+                {% for feature in features %}
+                    <div class="flex items-center gap-3 text-sm text-blue-50">
+                        <span class="flex h-6 w-6 items-center justify-center rounded-full bg-white/15">
+                            ✓
+                        </span>
+
+                        <span>{{ feature }}</span>
+                    </div>
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <p class="text-sm text-blue-100">
+            KaziQueue · Work, flowing smoothly.
+        </p>
+
+    </section>
+
+    <!-- Signup section -->
+    <section class="flex items-center justify-center px-6 py-12">
+
+        <div class="w-full max-w-md">
+
+            <a href="/" class="text-2xl font-bold lg:hidden">
+                Kazi<span class="text-blue-400">Flow</span>
+            </a>
+
+            <div class="mt-10 lg:mt-0">
+
+                <h2 class="text-3xl font-bold tracking-tight">
+                    Create your account
+                </h2>
+
+                <p class="mt-2 text-sm text-slate-400">
+                    Get started with your document processing workspace.
+                </p>
+
+            </div>
+
+            <!-- General error message -->
+            {% if message %}
+                <div role="alert"
+                    class="mt-6 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
+                    {{ message }}
+                </div>
+            {% endif %}
+
+            <form action="/auth/signup" method="POST" class="mt-8 space-y-5">
+
+                <!-- Full name -->
+                <div>
+
+                    <label for="name" class="mb-2 block text-sm font-medium">
+                        Full name
+                    </label>
+
+                    <input
+                        id="name"
+                        name="name"
+                        type="text"
+                        value="{{ values.name | default('', true) }}"
+                        autocomplete="name"
+                        required
+                        aria-invalid="{{ 'true' if errors.name else 'false' }}"
+                        {% if errors.name %}
+                            aria-describedby="name-error"
+                        {% endif %}
+                        class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                        placeholder="Your full name"
+                    >
+
+                    {% if errors.name %}
+                        <p id="name-error" class="mt-2 text-sm text-red-400" role="alert">
+                            {{ errors.name }}
+                        </p>
+                    {% endif %}
+
+                </div>
+
+                <!-- Email -->
+                <div>
+
+                    <label for="email" class="mb-2 block text-sm font-medium">
+                        Email address
+                    </label>
+
+                    <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        value="{{ values.email | default('', true) }}"
+                        autocomplete="email"
+                        required
+                        aria-invalid="{{ 'true' if errors.email else 'false' }}"
+                        {% if errors.email %}
+                            aria-describedby="email-error"
+                        {% endif %}
+                        class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                        placeholder="you@example.com"
+                    >
+
+                    {% if errors.email %}
+                        <p id="email-error" class="mt-2 text-sm text-red-400" role="alert">
+                            {{ errors.email }}
+                        </p>
+                    {% endif %}
+
+                </div>
+
+                <!-- Password -->
+                <div>
+
+                    <label for="password" class="mb-2 block text-sm font-medium">
+                        Password
+                    </label>
+
+                    <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        autocomplete="new-password"
+                        minlength="8"
+                        required
+                        aria-invalid="{{ 'true' if errors.password else 'false' }}"
+                        {% if errors.password %}
+                            aria-describedby="password-error"
+                        {% endif %}
+                        class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                        placeholder="At least 8 characters"
+                    >
+
+                    {% if errors.password %}
+                        <p id="password-error" class="mt-2 text-sm text-red-400" role="alert">
+                            {{ errors.password }}
+                        </p>
+                    {% endif %}
+
+                </div>
+
+                <!-- Confirm password -->
+                <div>
+
+                    <label for="confirmPassword" class="mb-2 block text-sm font-medium">
+                        Confirm password
+                    </label>
+
+                    <input
+                        id="confirmPassword"
+                        name="confirmPassword"
+                        type="password"
+                        autocomplete="new-password"
+                        required
+                        aria-invalid="{{ 'true' if errors.confirmPassword else 'false' }}"
+                        {% if errors.confirmPassword %}
+                            aria-describedby="confirmPassword-error"
+                        {% endif %}
+                        class="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                        placeholder="Enter your password again"
+                    >
+
+                    {% if errors.confirmPassword %}
+                        <p id="confirmPassword-error" class="mt-2 text-sm text-red-400" role="alert">
+                            {{ errors.confirmPassword }}
+                        </p>
+                    {% endif %}
+
+                </div>
+
+                <!-- Submit button -->
+                <button
+                    type="submit"
+                    class="w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-slate-950"
+                >
+                    Create account
+                </button>
+
+            </form>
+
+            <p class="mt-8 text-center text-sm text-slate-400">
+                Already have an account?
+
+                <a href="/auth/login"
+                    class="font-semibold text-blue-400 hover:text-blue-300">
+                    Sign in
+                </a>
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
+{% endblock %}

@@ -7,10 +7,27 @@ const router = express.Router()
 router.get('/', requireAuth, async (req, res) => {
     const files = await fileService.getFiles(req.query)
 
-    res.render('dashboard', {
-        user: req.user,
-        jobs: [],
-        files,
+    const formattedFiles = files.map(file => ({
+        ...file,
+        formattedDate: file.createdAt
+            ? new Date(file.createdAt).toLocaleString()
+            : '—'
+    }));
+
+    const username =
+        typeof req.user?.name === 'string' && req.user.name.trim()
+            ? req.user.name.trim()
+            : 'Unknown';
+
+
+
+    res.render('dashboard.html', {
+        user: {
+            ...req.user,
+            name: username,
+            initials: username.charAt(0).toUpperCase()
+        },
+        files: formattedFiles,
     })
 })
 

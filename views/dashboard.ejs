@@ -7,18 +7,16 @@
   <title>Dashboard | KaziQueue</title>
   <link rel="stylesheet" href="/public/stylesheets/tailwind.css">
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script>
-    function formatSize(bytes) {
-      if (bytes < 1024) return `${bytes} B`
-      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-
-      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
-    }
-  </script>
 </head>
 
-<body class="min-h-screen relative  bg-slate-950 text-slate-100">
+<body class="min-h-screen  bg-slate-950 text-slate-100">
   <%
+  function formatSize(bytes) {
+    if (bytes < 1024) return `${bytes} B`
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+  }
     const currentUser = user;
     const jobData = jobs || [];
     const counts = {
@@ -29,11 +27,11 @@
     };
   %>
 
-  <div class="h-screen lg:flex">
+  <div class="min-h-screen lg:h-screen  lg:flex lg:overflow-hidden">
 
     <%- include("partials/sidebar", { activePage: "overview" }) %>
 
-    <main class=" h-full min-w-0 flex-1">
+    <main class=" h-full min-w-0 flex-1 overflow-y-auto">
       <%- include("partials/header", {
         title: "Dashboard",
         breadcrumb: "Workspace / Overview",
@@ -67,28 +65,28 @@
         }) %>
 
 
-
         <!-- end image modal -->
         <footer class="flex flex-wrap justify-between gap-3 border-t border-slate-800 py-5 text-xs text-slate-500">
           <p>KaziQueue · Background Job Processing &amp; Workflow Engine</p>
           <p>Document processing workspace</p>
         </footer>
       </div>
+
+
+      
+      
     </main>
 
   </div>
 
 
 </body>
-<script>
 
+<script>
 
   const formatTime = (date) => {
     return new Date(date).toLocaleString()
   }
-
-
-
 
   lucide.createIcons();
 
