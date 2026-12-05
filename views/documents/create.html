@@ -1,0 +1,216 @@
+{% extends "../layouts/dashboard-layout.html" %}
+ {% set title = 'Upload files' %}
+{% block title %}
+        Upload files
+{% endblock %}
+
+{% block content %}
+    
+
+        <section class="rounded-2xl border border-slate-800 bg-slate-900/50 p-6">
+
+            <div>
+                <h2 class="text-lg font-semibold">Upload files</h2>
+                <p class="mt-1 text-sm text-slate-400">
+                    Select files to start processing.
+                </p>
+            </div>
+
+            <form id="uploadForm" action="/file/upload" method="POST" enctype="multipart/form-data"
+                class="mt-6">
+
+                <!-- File selection -->
+                <label for="files"
+                    class="flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed border-slate-700 px-5 py-10 text-center transition hover:border-blue-500 hover:bg-blue-500/5">
+
+                    <span
+                        class="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-500/10 text-3xl text-blue-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <path d="M12 16V4" />
+                            <path d="m7 9 5-5 5 5" />
+                            <path d="M20 16.5v2A2.5 2.5 0 0 1 17.5 21h-11A2.5 2.5 0 0 1 4 18.5v-2" />
+                        </svg>
+                    </span>
+
+                    <span class="mt-4 font-semibold">
+                        Click to browse files
+                    </span>
+
+                    <span class="mt-2 text-sm text-slate-400">
+                        All file types supported. You can select multiple files.
+                    </span>
+
+                    <span class="mt-4 rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium">
+                        Browse files
+                    </span>
+
+                    <input id="files" name="files" type="file" multiple required class="sr-only">
+                </label>
+
+                <!-- Selected files -->
+                <div id="fileSection" class="mt-8 hidden">
+
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-semibold">Selected files</h3>
+                            <p id="fileCount" class="mt-1 text-sm text-slate-400"></p>
+                        </div>
+
+                        <button id="clearFiles" type="button"
+                            class="text-sm font-medium text-red-400 transition hover:text-red-300">
+                            Remove all
+                        </button>
+                    </div>
+
+                    <div id="fileList"
+                        class="mt-4 divide-y divide-slate-800 overflow-hidden rounded-xl border border-slate-800">
+                    </div>
+
+                    <div class="mt-4 flex items-center justify-between rounded-xl bg-slate-800/50 px-4 py-3">
+                        <span class="text-sm text-slate-400">Total upload size</span>
+                        <span id="totalSize" class="text-sm font-semibold tabular-nums"></span>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+                    <p class="text-xs text-slate-500">
+                        Review your files before submitting.
+                    </p>
+
+                    <button id="submitButton" type="submit" disabled
+                        class="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40">
+                        Start processing →
+                    </button>
+                </div>
+
+            </form>
+        </section>
+
+{% endblock %}
+
+{% block scripts %}
+    
+    <script>
+        const input = document.getElementById('files')
+        const fileSection = document.getElementById('fileSection')
+        const fileList = document.getElementById('fileList')
+        const fileCount = document.getElementById('fileCount')
+        const totalSize = document.getElementById('totalSize')
+        const submitButton = document.getElementById('submitButton')
+        const clearFiles = document.getElementById('clearFiles')
+        const form = document.getElementById('uploadForm')
+
+        let selectedFiles = []
+
+        function formatSize(bytes) {
+            if (bytes < 1024) return `${bytes} B`
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+
+            return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+        }
+
+        function renderFiles() {
+            fileList.innerHTML = ''
+
+            const total = selectedFiles.reduce((sum, file) => sum + file.size, 0)
+
+            fileSection.classList.toggle('hidden', selectedFiles.length === 0)
+            submitButton.disabled = selectedFiles.length === 0
+
+            fileCount.textContent = `${selectedFiles.length} file${selectedFiles.length === 1 ? '' : 's'} selected`
+            totalSize.textContent = formatSize(total)
+
+            selectedFiles.forEach((file, index) => {
+                const item = document.createElement('div')
+                const extension = file.name.includes('.')
+                    ? file.name.split('.').pop().toUpperCase()
+                    : 'FILE'
+
+                item.className = 'flex items-center gap-3 px-4 py-4'
+
+                item.innerHTML = `
+                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-xs font-bold text-blue-400">
+                        ${extension.slice(0, 4)}
+                    </div>
+
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate text-sm font-medium text-slate-200"></p>
+                        <p class="mt-1 text-xs text-slate-500">${formatSize(file.size)}</p>
+                    </div>
+
+                    <button
+                        type="button"
+                        data-index="${index}"
+                        aria-label="Remove file"
+                        class="rounded-lg p-2 text-slate-500 transition hover:bg-red-500/10 hover:text-red-400"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 6h18" />
+                            <path d="M8 6V4h8v2" />
+                            <path d="m19 6-1 14H6L5 6" />
+                            <path d="M10 11v5M14 11v5" />
+                        </svg>
+                    </button>
+                `
+
+                item.querySelector('p').textContent = file.name
+
+                fileList.appendChild(item)
+            })
+        }
+
+        input.addEventListener('change', () => {
+            const incomingFiles = Array.from(input.files)
+
+            for (const file of incomingFiles) {
+                const exists = selectedFiles.some(
+                    existing => existing.name === file.name &&
+                        existing.size === file.size &&
+                        existing.lastModified === file.lastModified
+                )
+
+                if (!exists) selectedFiles.push(file)
+            }
+
+            syncInput()
+        })
+
+        function syncInput() {
+            const dataTransfer = new DataTransfer()
+
+            selectedFiles.forEach(file => dataTransfer.items.add(file))
+
+            input.files = dataTransfer.files
+
+            renderFiles()
+        }
+
+        fileList.addEventListener('click', (event) => {
+            const button = event.target.closest('button[data-index]')
+
+            if (!button) return
+
+            const index = Number(button.dataset.index)
+
+            selectedFiles.splice(index, 1)
+
+            syncInput()
+        })
+
+        clearFiles.addEventListener('click', () => {
+            selectedFiles = []
+            syncInput()
+        })
+
+        form.addEventListener('submit', (event) => {
+            if (selectedFiles.length === 0) {
+                event.preventDefault()
+            }
+        })
+    </script>
+{% endblock %}

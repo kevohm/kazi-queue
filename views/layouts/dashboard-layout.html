@@ -1,0 +1,22 @@
+{% extends "./base-layout.html" %}
+
+
+
+{% set username = user.name if user.name else 'Unknown'  %}
+{% block body %}
+<div class="h-screen  lg:flex lg:overflow-hidden">
+  {% include "../partials/sidebar.html" %}
+  <main class=" h-full min-w-0 flex-1 overflow-y-auto">
+    {% include "../partials/header.html" %}
+    <div class=" mx-auto max-w-7xl space-y-8 p-5 sm:p-8">
+      {% block content %}   
+      {% endblock %}
+    </div>
+
+  </main>
+
+</div>
+
+
+
+{% endblock %}

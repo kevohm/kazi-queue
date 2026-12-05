@@ -14,6 +14,8 @@
 </head>
 
 <body class="min-h-screen bg-slate-950 text-slate-100">
+
+
     {% block body %}
 
     {% endblock %}
@@ -21,8 +23,110 @@
     {% block footer %}
     {% endblock %}
 
+    <!-- Image Preview Modal -->
+<div id="image-modal"
+    class=" hidden flex items-center justify-center p-4 backdrop-blur-md"
+    style="background: rgba(0,0,0,.9); position:absolute; top:0; left:0;height:100vh; width:100%; zIndex:200;"
+    >
+    <div class="relative flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl">
+
+        <!-- Header -->
+        <div class="flex items-center justify-between gap-4 border-b border-slate-800 px-5 py-4">
+
+            <p id="image-title" class="min-w-0 truncate text-sm font-medium text-slate-200"></p>
+
+            <button
+                type="button"
+                id="close-modal"
+                aria-label="Close modal"
+                class="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-white">
+                <i data-lucide="x" class="h-5 w-5"></i>
+            </button>
+
+        </div>
+
+        <!-- Image -->
+        <div class="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-slate-950 p-4">
+
+            <img
+                id="modal-image"
+                src=""
+                alt=""
+                class="max-h-[75vh] max-w-full rounded-lg object-contain"
+            >
+
+        </div>
+
+    </div>
+
+</div>
+
 </body>
 <script>
     lucide.createIcons();
 </script>
+
+<!-- Image Modal Script -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        const btnView = document.querySelectorAll('.toggle-image');
+        const imageModal = document.getElementById('image-modal');
+        const modalImage = document.getElementById('modal-image');
+        const imageTitle = document.getElementById('image-title');
+        const closeModal = document.getElementById('close-modal');
+
+        if (!imageModal || !modalImage || !imageTitle || !closeModal) {
+            return;
+        }
+
+        const openModal = (url, name) => {
+            modalImage.src = url;
+            modalImage.alt = name;
+            imageTitle.textContent = name;
+
+            imageModal.classList.remove('hidden');
+            imageModal.classList.add('flex');
+
+            document.body.classList.add('overflow-hidden');
+        };
+
+        const hideModal = () => {
+            imageModal.classList.add('hidden');
+            imageModal.classList.remove('flex');
+
+            modalImage.src = '';
+            modalImage.alt = '';
+
+            document.body.classList.remove('overflow-hidden');
+        };
+
+        btnView.forEach(btn => {
+            btn.addEventListener('click', () => {
+                openModal(btn.dataset.url, btn.dataset.name);
+            });
+        });
+
+        closeModal.addEventListener('click', hideModal);
+
+        imageModal.addEventListener('click', (event) => {
+            if (event.target === imageModal) {
+                hideModal();
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (
+                event.key === 'Escape' &&
+                !imageModal.classList.contains('hidden')
+            ) {
+                hideModal();
+            }
+        });
+
+    });
+</script>
+
+
+
 </html>
