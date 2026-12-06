@@ -1,0 +1,42 @@
+
+{% macro table(columns=[], rows=[]) %}
+  <div class="overflow-x-auto">
+    <table class="w-full min-w-[680px] text-left text-sm">
+
+      <thead class="bg-slate-900 text-xs uppercase tracking-wider text-slate-500">
+        <tr>
+          {% for column in columns %}
+            <th class="px-6 py-4 font-medium">
+              {{ column.label }}
+            </th>
+          {% endfor %}
+        </tr>
+      </thead>
+
+      <tbody class="divide-y divide-slate-800">
+
+        {% if rows and rows | length > 0 %}
+
+          {% for row in rows %}
+            <tr class="transition hover:bg-slate-800/40">
+              {% for column in columns %}
+                {{ caller(row, column) }}
+              {% endfor %}
+            </tr>
+          {% endfor %}
+
+        {% else %}
+
+          <tr>
+            <td colspan="{{ columns | length }}"
+                class="px-6 py-12 text-center text-slate-400">
+              {{ caller(null, null) }}
+            </td>
+          </tr>
+
+        {% endif %}
+
+      </tbody>
+    </table>
+  </div>
+{% endmacro %}

@@ -41,6 +41,8 @@ const requestLogger = (req, res, next) => {
 
     const start = process.hrtime.bigint()
 
+    res.locals.currentPath = req.path; // or req.originalUrl
+
     res.on('finish', () => {
         const duration = Number(process.hrtime.bigint() - start) / 1e6
 

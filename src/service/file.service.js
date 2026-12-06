@@ -42,10 +42,17 @@ async function uploadFile(files = []) {
 async function getFiles(filters = { limit: 10, page: 1 }) {
     const skip = filters.limit * (filters.page - 1)
     
-    return File.find().sort({ createdAt: -1 }).sort({ createdAt: -1 })
+    const files = await File.find().sort({ createdAt: -1 }).sort({ createdAt: -1 })
         .limit(filters.limit)
         .skip(skip)
         .lean();
+    
+    return files.map(file => ({
+        ...file,
+        formattedDate: file.createdAt
+            ? new Date(file.createdAt).toLocaleString()
+            : '—'
+    }));
 }
 
 /**

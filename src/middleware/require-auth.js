@@ -9,7 +9,7 @@ async function requireAuth(req, res, next) {
   try {
     const user = await User.findById(req.session.userId).select(
       "_id name email"
-    );
+    ).lean();
 
     if (!user) {
       return req.session.destroy(() => {
@@ -18,7 +18,17 @@ async function requireAuth(req, res, next) {
       });
     }
 
-    req.user = user;
+
+    const username =
+      typeof user?.name === 'string' && user.name.trim()
+        ? user.name.trim()
+        : 'Unknown';
+
+
+    req.user = {
+      ...user, name: username,
+      initials: username.charAt(0).toUpperCase()
+    };
 
     next();
   } catch (error) {

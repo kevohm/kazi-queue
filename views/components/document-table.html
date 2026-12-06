@@ -1,3 +1,5 @@
+{% from "./table.html" import table %}
+
 
 <section class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/50">
 
@@ -18,162 +20,128 @@
         </a>
     </div>
 
-    <!-- Table -->
-    <div class="overflow-x-auto">
-        <table class="w-full min-w-[680px] text-left text-sm">
+    {% set columns = [
+    { label: 'Name', key: 'name' },
+    { label: 'Type', key: 'type' },
+    { label: 'Size', key: 'size' },
+    { label: 'Uploaded', key: 'uploaded' },
+    { label: 'Action', key: 'action' }
+] %}
 
-            <thead class="bg-slate-900 text-xs uppercase tracking-wider text-slate-500">
-                <tr>
-                    <th class="px-6 py-4 font-medium">Name</th>
-                    <th class="px-6 py-4 font-medium">Type</th>
-                    <th class="px-6 py-4 font-medium">Size</th>
-                    <th class="px-6 py-4 font-medium">Uploaded</th>
-                    <th class="px-6 py-4 font-medium">Action</th>
-                </tr>
-            </thead>
+    {% call(row, column) table(columns, files) %}
 
-            <tbody class="divide-y divide-slate-800">
+    {% if row and column %}
 
-                {% if files and files.length > 0 %}
+    {% set rawName = row.originalName or row.filename or 'Untitled' %}
 
-                    {% for file in files %}
+    {% set ext = '' %}
+    {% if '.' in rawName %}
+    {% set ext = rawName.split('.') | last %}
+    {% endif %}
 
-                        {% set rawName = file.originalName or file.filename or 'Untitled' %}
+    {% set displayName = rawName %}
+    {% if rawName | length > 80 %}
+    {% set displayName = rawName | truncate(80, true, '...') %}
+    {% endif %}
 
-                        {% set ext = '' %}
-                        {% if '.' in rawName %}
-                            {% set ext = rawName.split('.') | last %}
-                        {% endif %}
+    {% set filePath = row.path | default('', true) %}
+    {% set fileUrl = '/' ~ (filePath | replace('\\', '/')) %}
 
-                        {% set displayName = rawName %}
-                        {% if rawName.length > 80 %}
-                            {% set displayName = rawName | truncate(80, true, '...') %}
-                            {% if ext %}
-                                {% set displayName = rawName | truncate(80, true, '...') %}
-                            {% endif %}
-                        {% endif %}
+    {% set isImage = ext | lower in ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'] %}
 
-                        {% set filePath = file.path | default('', true) %}
-                        {% set fileUrl = '/' ~ (filePath | replace('\\', '/')) %}
+    {% if column.key == 'name' %}
 
-                        {% set isImage = false %}
-                        {% if ext | lower in ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'] %}
-                            {% set isImage = true %}
-                        {% endif %}
+    <td class="px-6 py-5">
+        <p class="font-medium text-slate-200" title="{{ rawName }}">
+            {{ displayName }}
+        </p>
+    </td>
 
-                        <tr class="transition hover:bg-slate-800/40">
+    {% elif column.key == 'type' %}
 
-                            <!-- Name -->
-                            <td class="px-6 py-5">
-                                <p class="font-medium text-slate-200" title="{{ rawName }}">
-                                    {{ displayName }}
-                                </p>
-                            </td>
+    <td class="px-6 py-5">
+        <span
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-xs font-bold text-red-400">
+            {{ ext | upper if ext else 'FILE' }}
+        </span>
+    </td>
 
-                            <!-- Type -->
-                            <td class="px-6 py-5">
-                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-xs font-bold text-red-400">
-                                    {{ ext | upper if ext else 'FILE' }}
-                                </span>
-                            </td>
+    {% elif column.key == 'size' %}
 
-                            <!-- Size -->
-                            <td class="px-6 py-5">
-                                <p class="text-xs text-slate-400">
-                                    {{ file.size | default('Unknown size', true) }}
-                                </p>
-                            </td>
+    <td class="px-6 py-5">
+        <p class="text-xs text-slate-400">
+            {{ row.size | default('Unknown size', true) }}
+        </p>
+    </td>
 
-                            <!-- Uploaded -->
-                            <td class="whitespace-nowrap px-6 py-5 text-slate-400">
-                                <time class="file-date" datetime="{{ file.createdAt | default('', true) }}">
-                                    {{ file.formattedDate | default('—', true) }}
-                                </time>
-                            </td>
+    {% elif column.key == 'uploaded' %}
 
-                            <!-- Actions -->
-                            <td class="px-6 py-5">
-                                <div class="flex items-center gap-3">
+    <td class="whitespace-nowrap px-6 py-5 text-slate-400">
+        <time class="file-date" datetime="{{ row.createdAt | default('', true) }}">
+            {{ row.formattedDate | default('—', true) }}
+        </time>
+    </td>
 
-                                    {% if isImage %}
+    {% elif column.key == 'action' %}
 
-                                        <button
-                                            type="button"
-                                            aria-label="Preview image"
-                                            data-name="{{ displayName }}"
-                                            data-url="{{ fileUrl }}"
-                                            class="toggle-image text-slate-400 transition-colors hover:text-blue-400">
-                                            <i data-lucide="eye" class="h-4 w-4"></i>
-                                        </button>
+    <td class="px-6 py-5">
+        <div class="flex items-center gap-3">
 
-                                    {% else %}
+            {% if isImage %}
 
-                                        <a href="{{ fileUrl }}"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            aria-label="Open document in new tab"
-                                            class="text-slate-400 transition-colors hover:text-blue-400">
-                                            <i data-lucide="external-link" class="h-4 w-4"></i>
-                                        </a>
+            <button type="button" aria-label="Preview image" data-name="{{ displayName }}" data-url="{{ fileUrl }}"
+                class="toggle-image text-slate-400 transition-colors hover:text-blue-400">
+                <i data-lucide="eye" class="h-4 w-4"></i>
+            </button>
 
-                                    {% endif %}
+            {% else %}
 
-                                    <form
-                                        action="/file/{{ file._id or file.id }}?_method=DELETE"
-                                        method="POST"
-                                        onsubmit="return confirm('Are you sure you want to delete this file?');">
+            <a href="{{ fileUrl }}" target="_blank" rel="noopener noreferrer" aria-label="Open document in new tab"
+                class="text-slate-400 transition-colors hover:text-blue-400">
+                <i data-lucide="external-link" class="h-4 w-4"></i>
+            </a>
 
-                                        <button
-                                            type="submit"
-                                            aria-label="Delete file"
-                                            class="text-red-500 transition-colors hover:text-red-400">
-                                            <i data-lucide="trash" class="h-4 w-4"></i>
-                                        </button>
+            {% endif %}
 
-                                    </form>
+            <form action="/file/{{ row._id or row.id }}?_method=DELETE" method="POST"
+                onsubmit="return confirm('Are you sure you want to delete this file?');">
 
-                                </div>
-                            </td>
+                <button type="submit" aria-label="Delete file"
+                    class="text-red-500 transition-colors hover:text-red-400">
+                    <i data-lucide="trash" class="h-4 w-4"></i>
+                </button>
 
-                        </tr>
+            </form>
 
-                    {% endfor %}
+        </div>
+    </td>
 
-                {% else %}
+    {% endif %}
 
-                    <!-- Empty state -->
-                    <tr>
-                        <td colspan="5" class="px-6 py-12 text-center text-slate-400">
+    {% else %}
 
-                            <div class="flex flex-col items-center">
-                                <i data-lucide="file-text" class="mb-4 h-10 w-10 text-slate-600"></i>
+    <div class="flex flex-col items-center">
 
-                                <p class="font-medium text-slate-200">
-                                    No files yet
-                                </p>
+        <i data-lucide="file-text" class="mb-4 h-10 w-10 text-slate-600"></i>
 
-                                <p class="mt-1 text-sm text-slate-500">
-                                    Upload your first document to get started.
-                                </p>
+        <p class="font-medium text-slate-200">
+            No files yet
+        </p>
 
-                                <a href="/documents/new"
-                                    class="mt-4 inline-block font-medium text-blue-400 hover:text-blue-300">
-                                    Upload a document
-                                </a>
-                            </div>
+        <p class="mt-1 text-sm text-slate-500">
+            Upload your first document to get started.
+        </p>
 
-                        </td>
-                    </tr>
+        <a href="/documents/new" class="mt-4 inline-block font-medium text-blue-400 hover:text-blue-300">
+            Upload a document
+        </a>
 
-                {% endif %}
-
-            </tbody>
-        </table>
     </div>
 
+    {% endif %}
+
+    {% endcall %}
+
+
+
 </section>
-
-
-
-
-
